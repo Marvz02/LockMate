@@ -38,16 +38,45 @@ class LockMateApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         initialRoute: LoginScreen.route,
-        routes: {
-          LoginScreen.route: (_) => const LoginScreen(),
-          RegisterScreen.route: (_) => const RegisterScreen(),
-          DashboardScreen.route: (_) => const DashboardScreen(),
-          PinVerificationScreen.route: (_) => const PinVerificationScreen(),
-          AccessLogsScreen.route: (_) => const AccessLogsScreen(),
-          NotificationsScreen.route: (_) => const NotificationsScreen(),
-          CardSecurityScreen.route: (_) => const CardSecurityScreen(),
-          ReportProblemScreen.route: (_) => const ReportProblemScreen(),
-          ProfileScreen.route: (_) => const ProfileScreen(),
+        onGenerateRoute: (settings) {
+          final routes = <String, WidgetBuilder>{
+            LoginScreen.route: (_) => const LoginScreen(),
+            RegisterScreen.route: (_) => const RegisterScreen(),
+            DashboardScreen.route: (_) => const DashboardScreen(),
+            PinVerificationScreen.route: (_) => const PinVerificationScreen(),
+            AccessLogsScreen.route: (_) => const AccessLogsScreen(),
+            NotificationsScreen.route: (_) => const NotificationsScreen(),
+            CardSecurityScreen.route: (_) => const CardSecurityScreen(),
+            ReportProblemScreen.route: (_) => const ReportProblemScreen(),
+            ProfileScreen.route: (_) => const ProfileScreen(),
+          };
+          final builder = routes[settings.name];
+          if (builder == null) return null;
+
+          // Use a subtle fade transition for primary bottom-nav destinations
+          // so tab switches feel native without horizontal slide jank.
+          const fadeRoutes = {
+            DashboardScreen.route,
+            AccessLogsScreen.route,
+            CardSecurityScreen.route,
+          };
+          if (fadeRoutes.contains(settings.name)) {
+            return PageRouteBuilder<void>(
+              settings: settings,
+              transitionDuration: const Duration(milliseconds: 140),
+              reverseTransitionDuration: const Duration(milliseconds: 140),
+              pageBuilder: (context, _, _) => builder(context),
+              transitionsBuilder: (_, animation, _, child) => FadeTransition(
+                opacity: animation,
+                child: child,
+              ),
+            );
+          }
+
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: builder,
+          );
         },
       ),
     );

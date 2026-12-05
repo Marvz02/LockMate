@@ -25,7 +25,7 @@ class AppBottomNav extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 60,
+          height: 64,
           child: Row(
             children: [
               _NavItem(
@@ -81,23 +81,22 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(active ? activeIcon : icon, size: 22, color: color),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              decoration: BoxDecoration(
+                color: active ? AppColors.primarySoft : Colors.transparent,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Icon(active ? activeIcon : icon, size: 22, color: color),
+            ),
             const SizedBox(height: 3),
             Text(
               label,
               style: AppFonts.caption.copyWith(
                 color: color,
-                fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                fontWeight: active ? FontWeight.w600 : FontWeight.w500,
                 fontSize: 11,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Container(
-              width: 24,
-              height: 2,
-              decoration: BoxDecoration(
-                color: active ? AppColors.primary : Colors.transparent,
-                borderRadius: BorderRadius.circular(1),
               ),
             ),
           ],

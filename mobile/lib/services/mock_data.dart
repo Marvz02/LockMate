@@ -13,23 +13,23 @@ class MockData {
     email: 'm.villanueva@smcti.edu.ph',
     rfidId: 'ID-8842',
     pin: '4821',
-    assignedLockers: ['F-108', 'L-012'],
+    assignedLockers: ['LKR-001', 'LKR-002'],
   );
 
   static const lockers = [
     Locker(
-      id: 'F-108',
-      name: 'F-108 Primary',
-      location: 'Faculty Lounge · 2nd Floor',
+      id: 'LKR-001',
+      name: 'LKR-001',
+      location: 'Main Building · 1F',
       isPrimary: true,
       lockState: LockerLockState.locked,
       doorState: LockerDoorState.closed,
       lastAccess: '08:42 AM',
     ),
     Locker(
-      id: 'L-012',
-      name: 'L-012 Open',
-      location: 'Corridor A · 2nd Floor',
+      id: 'LKR-002',
+      name: 'LKR-002',
+      location: 'Science Building · 1F',
       isPrimary: false,
       lockState: LockerLockState.locked,
       doorState: LockerDoorState.open,
@@ -41,7 +41,7 @@ class MockData {
   static const accessLogs = [
     AccessLogEvent(
       id: 'e1',
-      lockerId: 'F-108',
+      lockerId: 'LKR-001',
       title: 'Locker Unlocked',
       detail: 'PIN · 4-digit Faculty PIN',
       timestamp: '08:42 AM',
@@ -50,7 +50,7 @@ class MockData {
     ),
     AccessLogEvent(
       id: 'e2',
-      lockerId: 'L-012',
+      lockerId: 'LKR-002',
       title: 'Door Left Open',
       detail: 'Door Sensor · Magnetic open',
       timestamp: '09:14 AM',
@@ -59,7 +59,7 @@ class MockData {
     ),
     AccessLogEvent(
       id: 'e3',
-      lockerId: 'F-108',
+      lockerId: 'LKR-001',
       title: 'Failed PIN Attempt',
       detail: 'PIN · Incorrect code',
       timestamp: '08:41 AM',
@@ -68,7 +68,7 @@ class MockData {
     ),
     AccessLogEvent(
       id: 'e4',
-      lockerId: 'F-108',
+      lockerId: 'LKR-001',
       title: 'Locker Unlocked',
       detail: 'RFID · ID-8842',
       timestamp: '07:36 AM',
@@ -77,7 +77,7 @@ class MockData {
     ),
     AccessLogEvent(
       id: 'e5',
-      lockerId: 'L-012',
+      lockerId: 'LKR-002',
       title: 'Locker Unlocked',
       detail: 'RFID · ID-8842',
       timestamp: '04:15 PM',
@@ -86,7 +86,7 @@ class MockData {
     ),
     AccessLogEvent(
       id: 'e6',
-      lockerId: 'F-108',
+      lockerId: 'LKR-001',
       title: 'Door Closed',
       detail: 'Door Sensor · Magnetic closed',
       timestamp: '04:02 PM',
@@ -99,8 +99,8 @@ class MockData {
     SecurityAlert(
       id: 'a1',
       title: 'Open-Door Alert',
-      detail: 'L-012 left open · Door sensor active for 2m 15s',
-      lockerId: 'L-012',
+      detail: 'LKR-002 left open · Door sensor active for 2m 15s',
+      lockerId: 'LKR-002',
       timestamp: '09:14 AM',
       severity: AlertSeverity.warning,
       status: AlertStatus.active,
@@ -108,8 +108,8 @@ class MockData {
     SecurityAlert(
       id: 'a2',
       title: 'Failed PIN Attempt',
-      detail: 'F-108 · Incorrect PIN entered',
-      lockerId: 'F-108',
+      detail: 'LKR-001 · Incorrect PIN entered',
+      lockerId: 'LKR-001',
       timestamp: '08:41 AM',
       severity: AlertSeverity.danger,
       status: AlertStatus.active,
@@ -117,8 +117,8 @@ class MockData {
     SecurityAlert(
       id: 'a3',
       title: 'Open-Door Resolved',
-      detail: 'L-012 door closed by faculty member',
-      lockerId: 'L-012',
+      detail: 'LKR-002 door closed by faculty member',
+      lockerId: 'LKR-002',
       timestamp: 'Yesterday',
       severity: AlertSeverity.info,
       status: AlertStatus.resolved,
@@ -127,8 +127,8 @@ class MockData {
     SecurityAlert(
       id: 'a4',
       title: 'ESP32 Controller Reconnected',
-      detail: 'F-108 controller back online after 40s outage',
-      lockerId: 'F-108',
+      detail: 'LKR-001 controller back online after 40s outage',
+      lockerId: 'LKR-001',
       timestamp: 'Yesterday',
       severity: AlertSeverity.info,
       status: AlertStatus.resolved,
@@ -140,7 +140,7 @@ class MockData {
     badgeId: 'ID-8842-SMCTI',
     holderName: 'Prof. Marco Villanueva',
     isActive: true,
-    assignedLockers: ['F-108', 'L-012'],
+    assignedLockers: ['LKR-001', 'LKR-002'],
   );
 
   static const departments = [

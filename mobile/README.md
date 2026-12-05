@@ -2,12 +2,12 @@
 
 SMCTI Smart Faculty Locker System — faculty-facing Android app.
 
-## Design system
+## Design system (SMCTI Blue & White)
 
-- **Canvas:** 390px · warm alabaster background · 1px neutral borders · no shadows
+- **Canvas:** 390px · cool-white background · pure white cards · 1px slate borders · no shadows
 - **Radii:** 8px cards · 6px buttons
-- **Colors:** deep charcoal-indigo primary · rust-amber alerts
-- **Type:** Outfit (headings) · Geist (body) · Geist Mono tabular numerals (timestamps/IDs)
+- **Colors:** royal blue primary buttons/active states · deep navy containers & RFID credential card · crimson urgent alerts & lost-ID deactivation · forest green locked/closed status · amber open-door warnings
+- **Type:** Outfit (headings) · Geist (body/labels) · Geist Mono tabular-nums (locker IDs, RFID serials, PINs, timestamps)
 
 Fonts live in `assets/fonts/` (OFL) and are declared in `pubspec.yaml`.
 
@@ -59,3 +59,8 @@ flutter test
 - **Email/ID:** `m.villanueva@smcti.edu.ph` (or `SMCTI-FAC-0412`)
 - **Password:** any non-empty value
 - **Faculty PIN:** `4821`
+
+## Mock data
+
+- **Faculty:** Prof. Marco Villanueva · Senior High School Dept · `SMCTI-FAC-0412` · RFID `ID-8842` (`ID-8842-SMCTI`)
+- **Lockers:** `LKR-001` (Main Building · 1F, locked) · `LKR-002` (Science Building · 1F, open-door alert)

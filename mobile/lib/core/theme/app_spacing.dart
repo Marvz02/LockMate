@@ -12,9 +12,9 @@ abstract final class AppSpacing {
   static const double fieldGap = 12;
   static const double sectionGap = 24;
 
-  static const double cardRadius = 8;
-  static const double buttonRadius = 6;
-  static const double inputRadius = 6;
+  static const double cardRadius = 12;
+  static const double buttonRadius = 10;
+  static const double inputRadius = 10;
   static const double pillRadius = 999;
 
   static const double borderWidth = 1;

@@ -42,4 +42,11 @@ class NotificationsProvider extends ChangeNotifier {
         .toList();
     notifyListeners();
   }
+
+  void unresolve(String id) {
+    _alerts = _alerts
+        .map((a) => a.id == id ? a.copyWith(status: AlertStatus.active) : a)
+        .toList();
+    notifyListeners();
+  }
 }
