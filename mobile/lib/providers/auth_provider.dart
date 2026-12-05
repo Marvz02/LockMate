@@ -56,11 +56,26 @@ class AuthProvider extends ChangeNotifier {
       email: email,
       rfidId: rfid,
       pin: pin,
-      assignedLockers: const ['F-108'],
+      assignedLockers: const ['LKR-001'],
     );
     _initialized = true;
     notifyListeners();
     return true;
+  }
+
+  void updatePin(String newPin) {
+    if (_faculty == null || newPin.length != 4) return;
+    _faculty = Faculty(
+      id: _faculty!.id,
+      fullName: _faculty!.fullName,
+      facultyId: _faculty!.facultyId,
+      department: _faculty!.department,
+      email: _faculty!.email,
+      rfidId: _faculty!.rfidId,
+      pin: newPin,
+      assignedLockers: _faculty!.assignedLockers,
+    );
+    notifyListeners();
   }
 
   void signOut() {

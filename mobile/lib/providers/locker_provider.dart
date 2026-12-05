@@ -5,9 +5,13 @@ import '../services/mock_data.dart';
 
 class LockerProvider extends ChangeNotifier {
   late List<Locker> _lockers;
-  String _selectedId = 'F-108';
+  String _selectedId = 'LKR-001';
   bool _bannerDismissed = false;
   String _enteredPin = '';
+  bool _cardActive = MockData.rfidCard.isActive;
+  bool _alertTimerOn = true;
+  int _alertTimerSeconds = 60;
+  bool _controllerOnline = true;
 
   LockerProvider() {
     _lockers = List.of(MockData.lockers);
@@ -16,6 +20,10 @@ class LockerProvider extends ChangeNotifier {
   List<Locker> get lockers => List.unmodifiable(_lockers);
   bool get bannerDismissed => _bannerDismissed;
   String get enteredPin => _enteredPin;
+  bool get cardActive => _cardActive;
+  bool get alertTimerOn => _alertTimerOn;
+  int get alertTimerSeconds => _alertTimerSeconds;
+  bool get controllerOnline => _controllerOnline;
 
   Locker get selected =>
       _lockers.firstWhere((l) => l.id == _selectedId, orElse: () => _lockers.first);
@@ -41,6 +49,26 @@ class LockerProvider extends ChangeNotifier {
 
   void showBanner() {
     _bannerDismissed = false;
+    notifyListeners();
+  }
+
+  void toggleController() {
+    _controllerOnline = !_controllerOnline;
+    notifyListeners();
+  }
+
+  void deactivateCard() {
+    _cardActive = false;
+    notifyListeners();
+  }
+
+  void setAlertTimerOn(bool value) {
+    _alertTimerOn = value;
+    notifyListeners();
+  }
+
+  void setAlertTimerSeconds(int seconds) {
+    _alertTimerSeconds = seconds;
     notifyListeners();
   }
 
@@ -95,6 +123,8 @@ class LockerProvider extends ChangeNotifier {
     _bannerDismissed = false;
     notifyListeners();
   }
+
+  String get currentTimeLabel => _nowLabel();
 
   String _nowLabel() {
     final now = DateTime.now();

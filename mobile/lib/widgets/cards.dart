@@ -8,6 +8,7 @@ class BorderedCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Color color;
   final BorderRadius? radius;
+  final Color? borderColor;
 
   const BorderedCard({
     super.key,
@@ -15,6 +16,7 @@ class BorderedCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(AppSpacing.cardPadding),
     this.color = AppColors.surface,
     this.radius,
+    this.borderColor,
   });
 
   @override
@@ -26,7 +28,17 @@ class BorderedCard extends StatelessWidget {
         color: color,
         borderRadius:
             radius ?? BorderRadius.circular(AppSpacing.cardRadius),
-        border: Border.all(color: AppColors.border, width: 1),
+        border: Border.all(
+          color: borderColor ?? AppColors.border,
+          width: 1,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A0F172A),
+            blurRadius: 12,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
       child: child,
     );

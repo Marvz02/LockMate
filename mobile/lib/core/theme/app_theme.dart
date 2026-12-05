@@ -132,10 +132,10 @@ abstract final class AppTheme {
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.textPrimary,
         contentTextStyle: AppFonts.bodyMedium
             .copyWith(color: AppColors.textInverse),
-        elevation: 0,
+        elevation: 2,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),

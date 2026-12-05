@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
@@ -44,6 +45,7 @@ class NumericKeypad extends StatelessWidget {
   }
 
   void _handle(String k) {
+    HapticFeedback.lightImpact();
     if (k == 'clear') {
       onClear();
     } else if (k == 'back') {
@@ -74,21 +76,24 @@ class _Key extends StatelessWidget {
       _ => Text(label, style: AppFonts.monoLarge.copyWith(fontSize: 22)),
     };
 
-    return InkWell(
-      onTap: onTap,
+    return Material(
+      color: isAction ? AppColors.surfaceMuted : AppColors.surface,
       borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-      child: Container(
-        height: 56,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: isAction ? AppColors.surfaceMuted : AppColors.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-          border: Border.all(
-            color: isAction ? AppColors.surfaceMuted : AppColors.border,
-            width: 1,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+        child: Container(
+          height: 58,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+            border: Border.all(
+              color: isAction ? AppColors.border : AppColors.border,
+              width: 1,
+            ),
           ),
+          child: child,
         ),
-        child: child,
       ),
     );
   }
@@ -97,8 +102,14 @@ class _Key extends StatelessWidget {
 class PinDots extends StatelessWidget {
   final int filled;
   final int length;
+  final bool hasError;
 
-  const PinDots({super.key, required this.filled, this.length = 4});
+  const PinDots({
+    super.key,
+    required this.filled,
+    this.length = 4,
+    this.hasError = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -106,19 +117,26 @@ class PinDots extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         for (var i = 0; i < length; i++) ...[
-          Container(
-            width: 14,
-            height: 14,
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            width: i < filled ? 16 : 14,
+            height: i < filled ? 16 : 14,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: i < filled ? AppColors.primary : Colors.transparent,
+              color: hasError
+                  ? AppColors.dangerSoft
+                  : (i < filled ? AppColors.primary : Colors.transparent),
               border: Border.all(
-                color: i < filled ? AppColors.primary : AppColors.borderStrong,
-                width: 1.5,
+                color: hasError
+                    ? AppColors.danger
+                    : (i < filled
+                        ? AppColors.primary
+                        : AppColors.borderStrong),
+                width: i < filled ? 1.5 : AppSpacing.borderWidth,
               ),
             ),
           ),
-          if (i < length - 1) const SizedBox(width: 12),
+          if (i < length - 1) const SizedBox(width: 16),
         ],
       ],
     );
@@ -144,25 +162,36 @@ class BackHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.screenH,
-        vertical: 12,
+        vertical: 10,
       ),
       decoration: const BoxDecoration(
-        color: AppColors.background,
+        color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.border, width: 1)),
       ),
       child: Row(
         children: [
-          InkWell(
-            onTap: onBack ?? () => Navigator.of(context).maybePop(),
-            borderRadius: BorderRadius.circular(8),
-            child: const Padding(
-              padding: EdgeInsets.all(4),
-              child: Icon(Icons.arrow_back_rounded,
-                  size: 22, color: AppColors.textPrimary),
+          Semantics(
+            label: 'Back',
+            button: true,
+            child: InkWell(
+              onTap: onBack ?? () => Navigator.of(context).maybePop(),
+              borderRadius: BorderRadius.circular(10),
+              child: const SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(Icons.arrow_back_rounded,
+                    size: 22, color: AppColors.textPrimary),
+              ),
             ),
           ),
-          const SizedBox(width: 8),
-          Text(title, style: AppFonts.h3),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              title,
+              style: AppFonts.h3,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
           if (badge != null) ...[
             const SizedBox(width: 8),
             StatusBadgePill(label: badge!),
