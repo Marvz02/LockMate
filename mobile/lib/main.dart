@@ -7,10 +7,13 @@ import 'features/authentication/login_screen.dart';
 import 'features/authentication/register_screen.dart';
 import 'features/dashboard/dashboard_screen.dart';
 import 'features/emergency/card_security_screen.dart';
+import 'features/locker/locker_management_screen.dart';
 import 'features/locker/pin_verification_screen.dart';
 import 'features/locker/report_problem_screen.dart';
 import 'features/notifications/notifications_screen.dart';
 import 'features/profile/profile_screen.dart';
+import 'features/shell/app_shell.dart';
+import 'features/shell/shell_controller.dart';
 import 'providers/auth_provider.dart';
 import 'providers/locker_provider.dart';
 import 'providers/logs_provider.dart';
@@ -32,6 +35,7 @@ class LockMateApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => LockerProvider()),
         ChangeNotifierProvider(create: (_) => LogsProvider()),
         ChangeNotifierProvider(create: (_) => NotificationsProvider()),
+        ChangeNotifierProvider(create: (_) => ShellController()),
       ],
       child: MaterialApp(
         title: 'LockMate',
@@ -39,44 +43,49 @@ class LockMateApp extends StatelessWidget {
         theme: AppTheme.light,
         initialRoute: LoginScreen.route,
         onGenerateRoute: (settings) {
+          // Tab destinations render inside the persistent 5-tab shell so
+          // switching tabs preserves each screen's state.
+          const shellTabs = <String, int>{
+            DashboardScreen.route: 0,
+            LockerManagementScreen.route: 1,
+            PinVerificationScreen.route: 2,
+            NotificationsScreen.route: 3,
+            ProfileScreen.route: 4,
+          };
+
           final routes = <String, WidgetBuilder>{
             LoginScreen.route: (_) => const LoginScreen(),
             RegisterScreen.route: (_) => const RegisterScreen(),
-            DashboardScreen.route: (_) => const DashboardScreen(),
-            PinVerificationScreen.route: (_) => const PinVerificationScreen(),
             AccessLogsScreen.route: (_) => const AccessLogsScreen(),
-            NotificationsScreen.route: (_) => const NotificationsScreen(),
             CardSecurityScreen.route: (_) => const CardSecurityScreen(),
             ReportProblemScreen.route: (_) => const ReportProblemScreen(),
-            ProfileScreen.route: (_) => const ProfileScreen(),
           };
-          final builder = routes[settings.name];
-          if (builder == null) return null;
 
-          // Use a subtle fade transition for primary bottom-nav destinations
-          // so tab switches feel native without horizontal slide jank.
-          const fadeRoutes = {
-            DashboardScreen.route,
-            AccessLogsScreen.route,
-            CardSecurityScreen.route,
-          };
-          if (fadeRoutes.contains(settings.name)) {
+          final builder = routes[settings.name];
+          if (builder != null) {
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: builder,
+            );
+          }
+
+          final tabIndex = shellTabs[settings.name];
+          if (tabIndex != null) {
             return PageRouteBuilder<void>(
               settings: settings,
               transitionDuration: const Duration(milliseconds: 140),
               reverseTransitionDuration: const Duration(milliseconds: 140),
-              pageBuilder: (context, _, _) => builder(context),
-              transitionsBuilder: (_, animation, _, child) => FadeTransition(
+              pageBuilder: (context, _, _) =>
+                  AppShell(initialTab: tabIndex),
+              transitionsBuilder: (_, animation, _, child) =>
+                  FadeTransition(
                 opacity: animation,
                 child: child,
               ),
             );
           }
 
-          return MaterialPageRoute<void>(
-            settings: settings,
-            builder: builder,
-          );
+          return null;
         },
       ),
     );

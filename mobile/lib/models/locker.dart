@@ -11,6 +11,7 @@ class Locker {
   final LockerDoorState doorState;
   final String lastAccess;
   final int openAlertSeconds;
+  final String? assignedTo;
 
   const Locker({
     required this.id,
@@ -21,16 +22,19 @@ class Locker {
     required this.doorState,
     required this.lastAccess,
     this.openAlertSeconds = 0,
+    this.assignedTo,
   });
 
   bool get isOpen => doorState == LockerDoorState.open;
   bool get isLocked => lockState == LockerLockState.locked;
+  bool get isOccupied => assignedTo != null;
 
   Locker copyWith({
     LockerLockState? lockState,
     LockerDoorState? doorState,
     String? lastAccess,
     int? openAlertSeconds,
+    String? assignedTo,
   }) {
     return Locker(
       id: id,
@@ -41,6 +45,7 @@ class Locker {
       doorState: doorState ?? this.doorState,
       lastAccess: lastAccess ?? this.lastAccess,
       openAlertSeconds: openAlertSeconds ?? this.openAlertSeconds,
+      assignedTo: assignedTo ?? this.assignedTo,
     );
   }
 

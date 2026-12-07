@@ -6,9 +6,8 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../providers/locker_provider.dart';
 import '../../widgets/buttons.dart';
-import '../../widgets/cards.dart';
 import '../../widgets/form_fields.dart';
-import '../../widgets/inputs.dart';
+import '../../widgets/glass_header.dart';
 
 class ReportProblemScreen extends StatefulWidget {
   static const route = '/report';
@@ -21,32 +20,33 @@ class ReportProblemScreen extends StatefulWidget {
 
 class _ReportProblemScreenState extends State<ReportProblemScreen> {
   static const _categories = [
-    'Electronic Lock',
     'RFID Reader',
-    'Door Sensor',
-    'Power / Network',
+    'Jammed Latch',
+    'Keypad',
+    'Battery',
   ];
 
   static const _presets = <String, List<String>>{
-    'Electronic Lock': [
-      'Lock solenoid did not release',
-      'Latch jams when closing',
-    ],
     'RFID Reader': [
       'RFID card not detected on scan',
       'Reader beeped but failed to respond',
     ],
-    'Door Sensor': [
-      'Shows open when door is closed',
-      'Alert triggers immediately',
+    'Jammed Latch': [
+      'Latch jams when closing',
+      'Lock does not release',
     ],
-    'Power / Network': [
-      'Controller appears offline',
-      'LED indicator is off',
+    'Keypad': [
+      'Keypad keys not responding',
+      'PIN accepted but door stayed locked',
+    ],
+    'Battery': [
+      'Low battery warning shown',
+      'Controller powers off unexpectedly',
     ],
   };
 
-  String? _lockerId;
+  late String _lockerId;
+  late final TextEditingController _lockerController;
   String? _category;
   String _urgency = 'Normal';
   final _descriptionController = TextEditingController();
@@ -58,19 +58,23 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
   void initState() {
     super.initState();
     _lockerId = context.read<LockerProvider>().selected.id;
+    _lockerController = TextEditingController(text: _lockerId);
   }
 
   @override
   void dispose() {
+    _lockerController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
 
   void _submit() {
     FocusScope.of(context).unfocus();
-    if (_category == null || _descriptionController.text.trim().isEmpty) {
+    if (_lockerId.trim().isEmpty ||
+        _category == null ||
+        _descriptionController.text.trim().isEmpty) {
       setState(() => _error =
-          'Choose a problem category and describe what happened.');
+          'Enter a locker ID, choose a category, and describe the problem.');
       return;
     }
     final code =
@@ -78,198 +82,235 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
     setState(() {
       _error = null;
       _submitted = true;
-      _ticketRef = 'REQ-${_lockerId ?? "LKR"}-$code';
+      _ticketRef = 'TCK-${_lockerId.trim().toUpperCase()}-$code';
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final lockers = context.watch<LockerProvider>();
-    final lockerIds = lockers.lockers.map((l) => l.id).toList();
     final suggestions = _category == null
         ? const <String>[]
         : (_presets[_category] ?? const <String>[]);
+    final topInset = MediaQuery.of(context).padding.top;
+    final headerHeight = 60 + topInset;
 
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            const BackHeader(title: 'Report Problem'),
-            Expanded(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: _submitted
-                        ? _SuccessView(
-                            lockerId: _lockerId ?? '',
-                            category: _category ?? '',
-                            urgency: _urgency,
-                            ticketRef: _ticketRef,
-                            onDone: () => Navigator.of(context).pop(),
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Found an issue with your locker? Submit a maintenance report to SMCTI staff.',
-                                style: AppFonts.bodyText,
-                              ),
-                              const SizedBox(height: 16),
-                              BorderedCard(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    AppDropdown<String>(
-                                      label: 'Affected Locker',
-                                      value: _lockerId,
-                                      items: lockerIds,
-                                      onChanged: (v) =>
-                                          setState(() => _lockerId = v),
-                                    ),
-                                    const SizedBox(height: 16),
-                                    const Text('Problem Category',
-                                        style: AppFonts.label),
-                                    const SizedBox(height: 8),
-                                    ChoiceChipGroup(
-                                      options: _categories,
-                                      selected: _category,
-                                      onSelected: (c) {
-                                        setState(() {
-                                          _category = c;
-                                          _error = null;
-                                        });
-                                      },
-                                    ),
-                                    const SizedBox(height: 16),
-                                    const Text('Urgency',
-                                        style: AppFonts.label),
-                                    const SizedBox(height: 8),
-                                    ChoiceChipGroup(
-                                      options: const [
-                                        'Normal',
-                                        'Urgent · Locked Out',
-                                      ],
-                                      selected: _urgency,
-                                      onSelected: (u) =>
-                                          setState(() => _urgency = u),
-                                    ),
-                                    if (suggestions.isNotEmpty) ...[
-                                      const SizedBox(height: 16),
-                                      const Text('Quick Suggestions',
-                                          style: AppFonts.label),
-                                      const SizedBox(height: 6),
-                                      Wrap(
-                                        spacing: 8,
-                                        runSpacing: 8,
-                                        children: [
-                                          for (final s in suggestions)
-                                            InkWell(
-                                              onTap: () {
-                                                _descriptionController.text = s;
-                                                setState(() => _error = null);
+      backgroundColor: AppColors.background,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.screenH,
+                  headerHeight + AppSpacing.md,
+                  AppSpacing.screenH,
+                  AppSpacing.xxl,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: _submitted
+                      ? _SuccessView(
+                          lockerId: _lockerId,
+                          category: _category ?? '',
+                          urgency: _urgency,
+                          ticketRef: _ticketRef,
+                          onDone: () => Navigator.of(context).pop(),
+                        )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Report Locker Problem',
+                              style: AppFonts.h2),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Tell SMCTI staff what’s wrong with your locker. Tickets are reviewed by the ICT office.',
+                            style: AppFonts.bodyText,
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          Container(
+                            padding:
+                                const EdgeInsets.all(AppSpacing.cardPadding),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(
+                                  AppSpacing.cardRadius),
+                              border: Border.all(
+                                  color: AppColors.border, width: 1),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x0A0F1B33),
+                                  blurRadius: 12,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                AppTextField(
+                                  label: 'Locker ID',
+                                  hint: 'LKR-014',
+                                  controller: _lockerController,
+                                  onChanged: (v) => _lockerId = v,
+                                ),
+                                const SizedBox(height: AppSpacing.lg),
+                                const Text('Issue Category',
+                                    style: AppFonts.label),
+                                const SizedBox(height: AppSpacing.sm),
+                                ChoiceChipGroup(
+                                  options: _categories,
+                                  selected: _category,
+                                  onSelected: (c) {
+                                    setState(() {
+                                      _category = c;
+                                      _error = null;
+                                    });
+                                  },
+                                ),
+                                const SizedBox(height: AppSpacing.lg),
+                                const Text('Urgency',
+                                    style: AppFonts.label),
+                                const SizedBox(height: AppSpacing.sm),
+                                ChoiceChipGroup(
+                                  options: const [
+                                    'Normal',
+                                    'Urgent · Locked Out',
+                                  ],
+                                  selected: _urgency,
+                                  onSelected: (u) =>
+                                      setState(() => _urgency = u),
+                                ),
+                                if (suggestions.isNotEmpty) ...[
+                                  const SizedBox(height: AppSpacing.lg),
+                                  const Text('Quick Suggestions',
+                                      style: AppFonts.label),
+                                  const SizedBox(height: 6),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      for (final s in suggestions)
+                                        InkWell(
+                                          onTap: () {
+                                            _descriptionController.text = s;
+                                            setState(() => _error = null);
                                               },
+                                          borderRadius:
+                                              BorderRadius.circular(
+                                                  AppSpacing.pillRadius),
+                                          child: Container(
+                                            padding:
+                                                const EdgeInsets.symmetric(
+                                                    horizontal: 12,
+                                                    vertical: 7),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.background,
                                               borderRadius:
                                                   BorderRadius.circular(
                                                       AppSpacing.pillRadius),
-                                              child: Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 12,
-                                                        vertical: 7),
-                                                decoration: BoxDecoration(
-                                                  color: AppColors.background,
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          AppSpacing
-                                                              .pillRadius),
-                                                  border: Border.all(
-                                                      color: AppColors.border),
-                                                ),
-                                                child: Text(
-                                                  s,
-                                                  style:
-                                                      AppFonts.caption.copyWith(
-                                                    color:
-                                                        AppColors.textPrimary,
-                                                  ),
-                                                ),
+                                              border: Border.all(
+                                                  color: AppColors.border),
+                                            ),
+                                            child: Text(
+                                              s,
+                                              style: AppFonts.caption
+                                                  .copyWith(
+                                                color:
+                                                    AppColors.textPrimary,
                                               ),
                                             ),
-                                        ],
-                                      ),
-                                    ],
-                                    const SizedBox(height: 16),
-                                    const Text('Describe What Happened',
-                                        style: AppFonts.label),
-                                    const SizedBox(height: 8),
-                                    TextField(
-                                      controller: _descriptionController,
-                                      maxLines: 4,
-                                      maxLength: 300,
-                                      style: AppFonts.bodyMedium,
-                                      onChanged: (_) {
-                                        if (_error != null) {
-                                          setState(() => _error = null);
-                                        }
-                                      },
-                                      decoration: const InputDecoration(
-                                        hintText:
-                                            'e.g. Lock does not respond after RFID scan; door sensor shows open when closed…',
-                                        alignLabelWithHint: true,
-                                      ),
-                                    ),
-                                    if (_error != null) ...[
-                                      const SizedBox(height: 10),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 12, vertical: 10),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.dangerSoft,
-                                          borderRadius: BorderRadius.circular(
-                                              AppSpacing.inputRadius),
-                                          border: Border.all(
-                                              color: AppColors.danger
-                                                  .withValues(alpha: 0.35)),
+                                          ),
                                         ),
-                                        child: Row(
-                                          children: [
-                                            const Icon(
-                                                Icons.error_outline_rounded,
-                                                size: 16,
-                                                color: AppColors.danger),
-                                            const SizedBox(width: 8),
-                                            Expanded(
-                                              child: Text(
-                                                _error!,
-                                                style: AppFonts.caption
-                                                    .copyWith(
-                                                        color: AppColors.danger),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
                                     ],
-                                    const SizedBox(height: 18),
-                                    PrimaryButton(
-                                      label: 'Submit Maintenance Report',
-                                      icon: Icons.build_rounded,
-                                      onPressed: _submit,
-                                    ),
-                                  ],
+                                  ),
+                                ],
+                                const SizedBox(height: AppSpacing.lg),
+                                AppTextField(
+                                  label: 'Details',
+                                  hint:
+                                      'Describe what happened…',
+                                  controller: _descriptionController,
+                                  maxLines: 4,
+                                  maxLength: 300,
+                                  onChanged: (_) {
+                                    if (_error != null) {
+                                      setState(() => _error = null);
+                                    }
+                                  },
                                 ),
-                              ),
-                            ],
+                                if (_error != null) ...[
+                                  const SizedBox(height: AppSpacing.md),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.dangerSoft,
+                                      borderRadius: BorderRadius.circular(
+                                          AppSpacing.inputRadius),
+                                      border: Border.all(
+                                          color: AppColors.danger
+                                              .withValues(alpha: 0.35)),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(
+                                            Icons.error_outline_rounded,
+                                            size: 16,
+                                            color: AppColors.danger),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            _error!,
+                                            style: AppFonts.caption
+                                                .copyWith(
+                                                    color:
+                                                        AppColors.danger),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: AppSpacing.xl),
+                                PrimaryButton(
+                                  label: 'Submit Ticket',
+                                  icon: Icons.confirmation_num_outlined,
+                                  onPressed: _submit,
+                                ),
+                              ],
+                            ),
                           ),
+                        ],
+                      ),
+              ),
+            ),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: GlassHeader(
+              title: 'Report Problem',
+              leading: Semantics(
+                label: 'Back',
+                button: true,
+                child: InkWell(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  borderRadius: BorderRadius.circular(10),
+                  child: const SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Icon(Icons.arrow_back_rounded,
+                        size: 22, color: AppColors.textPrimary),
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -292,58 +333,79 @@ class _SuccessView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 28),
-      child: BorderedCard(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 60,
-                height: 60,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: AppColors.successSoft,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.check_rounded,
-                    size: 30, color: AppColors.success),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Report Submitted',
-              textAlign: TextAlign.center,
-              style: AppFonts.h2,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Maintenance report for $lockerId ($category) was sent to SMCTI staff.',
-              textAlign: TextAlign.center,
-              style: AppFonts.bodyText,
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                children: [
-                  _SummaryRow(label: 'Ticket Ref', value: ticketRef),
-                  const Divider(height: 14),
-                  _SummaryRow(label: 'Priority', value: urgency),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            PrimaryButton(label: 'Back to App', onPressed: onDone),
-          ],
+    return Container(
+      margin: const EdgeInsets.only(top: 28),
+      padding: const EdgeInsets.all(AppSpacing.xxl),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        border: Border.all(
+          color: AppColors.success.withValues(alpha: 0.4),
+          width: 1,
         ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x140F1B33),
+            blurRadius: 20,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 64,
+              height: 64,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.successSoft,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppColors.success.withValues(alpha: 0.4),
+                  width: 1.5,
+                ),
+              ),
+              child: const Icon(Icons.check_rounded,
+                  size: 32, color: AppColors.success),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          const Text(
+            'Ticket Submitted',
+            textAlign: TextAlign.center,
+            style: AppFonts.h2,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Maintenance ticket for $lockerId ($category) was sent to SMCTI staff.',
+            textAlign: TextAlign.center,
+            style: AppFonts.bodyText,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              children: [
+                _SummaryRow(label: 'Ticket Ref', value: ticketRef),
+                const Divider(height: 14),
+                _SummaryRow(label: 'Priority', value: urgency),
+                const Divider(height: 14),
+                _SummaryRow(label: 'Status', value: 'Open · Under review'),
+                const Divider(height: 14),
+                _SummaryRow(label: 'Category', value: category),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          PrimaryButton(label: 'Back to App', onPressed: onDone),
+        ],
       ),
     );
   }

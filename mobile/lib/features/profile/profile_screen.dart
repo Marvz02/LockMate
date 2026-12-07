@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -8,18 +9,247 @@ import '../../providers/auth_provider.dart';
 import '../../providers/locker_provider.dart';
 import '../../services/mock_data.dart';
 import '../../widgets/buttons.dart';
-import '../../widgets/cards.dart';
-import '../../widgets/inputs.dart';
-import '../authentication/login_screen.dart';
+import '../../widgets/form_fields.dart';
+import '../../widgets/glass_header.dart';
+import '../../widgets/toast.dart';
+import '../access_logs/access_logs_screen.dart';
 import '../emergency/card_security_screen.dart';
 import '../locker/report_problem_screen.dart';
+import '../shell/shell_controller.dart';
 
 class ProfileScreen extends StatelessWidget {
   static const route = '/profile';
 
   const ProfileScreen({super.key});
 
-  void _confirmSignOut(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final lockers = context.watch<LockerProvider>();
+    final faculty = auth.faculty ?? MockData.faculty;
+    final lockerLabel = faculty.assignedLockers.join(' · ');
+    final topInset = MediaQuery.of(context).padding.top;
+    final headerHeight = 60 + topInset;
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.screenH,
+                  headerHeight + AppSpacing.md,
+                  AppSpacing.screenH,
+                  AppSpacing.xxl,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Faculty profile summary card
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      decoration: BoxDecoration(
+                        gradient: AppColors.cardGradient,
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.cardRadius),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.navy.withValues(alpha: 0.3),
+                            blurRadius: 18,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 64,
+                            height: 64,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.15),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.3),
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Text(
+                              faculty.initials,
+                              style: AppFonts.h2.copyWith(
+                                color: AppColors.textInverse,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            faculty.fullName,
+                            textAlign: TextAlign.center,
+                            style: AppFonts.h2.copyWith(
+                              color: AppColors.textInverse,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            faculty.department,
+                            textAlign: TextAlign.center,
+                            style: AppFonts.bodyText
+                                .copyWith(color: Colors.white70),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.12),
+                              borderRadius:
+                                  BorderRadius.circular(AppSpacing.pillRadius),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.25),
+                                width: 1,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('Assigned ',
+                                    style: AppFonts.caption.copyWith(
+                                        color: Colors.white70)),
+                                Text(
+                                  lockerLabel,
+                                  style: AppFonts.monoSmall.copyWith(
+                                    color: AppColors.textInverse,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+
+                    // Key info
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.cardRadius),
+                        border:
+                            Border.all(color: AppColors.border, width: 1),
+                      ),
+                      child: Column(
+                        children: [
+                          _InfoRow(
+                            label: 'Faculty ID',
+                            value: faculty.facultyId,
+                            copyable: true,
+                          ),
+                          const Divider(height: 1),
+                          _InfoRow(
+                            label: 'School Email',
+                            value: faculty.email,
+                            copyable: true,
+                          ),
+                          const Divider(height: 1),
+                          _InfoRow(
+                              label: 'Linked RFID Card',
+                              value: '${faculty.rfidId}-SMCTI'),
+                          const Divider(height: 1),
+                          _InfoRow(
+                              label: 'RFID Status',
+                              value:
+                                  lockers.cardActive ? 'Active' : 'Suspended',
+                              valueColor: lockers.cardActive
+                                  ? AppColors.success
+                                  : AppColors.danger),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+
+                    // Quick links
+                    Text('Quick Links', style: AppFonts.title),
+                    const SizedBox(height: AppSpacing.md),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.cardRadius),
+                        border:
+                            Border.all(color: AppColors.border, width: 1),
+                      ),
+                      child: Column(
+                        children: [
+                          _LinkRow(
+                            icon: Icons.credit_card_rounded,
+                            iconBg: AppColors.primarySoft,
+                            iconColor: AppColors.primary,
+                            title: 'RFID Card & Emergency',
+                            onTap: () => Navigator.of(context)
+                                .pushNamed(CardSecurityScreen.route),
+                          ),
+                          const Divider(height: 1),
+                          _LinkRow(
+                            icon: Icons.password_rounded,
+                            iconBg: AppColors.surfaceMuted,
+                            iconColor: AppColors.navy,
+                            title: 'Change 6-Digit PIN',
+                            onTap: () => _showChangePinSheet(context, auth),
+                          ),
+                          const Divider(height: 1),
+                          _LinkRow(
+                            icon: Icons.history_rounded,
+                            iconBg: AppColors.skySoft,
+                            iconColor: AppColors.sky,
+                            title: 'Access History',
+                            onTap: () => Navigator.of(context)
+                                .pushNamed(AccessLogsScreen.route),
+                          ),
+                          const Divider(height: 1),
+                          _LinkRow(
+                            icon: Icons.report_gmailerrorred_outlined,
+                            iconBg: AppColors.warningSoft,
+                            iconColor: AppColors.warning,
+                            title: 'Report Locker Problem',
+                            onTap: () => Navigator.of(context)
+                                .pushNamed(ReportProblemScreen.route),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+
+                    OutlinedAppButton(
+                      label: 'Sign Out',
+                      icon: Icons.logout_rounded,
+                      color: AppColors.danger,
+                      onPressed: () => _confirmSignOut(context, auth),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: GlassHeader(title: 'Account Information'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmSignOut(BuildContext context, AuthProvider auth) {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -31,7 +261,7 @@ class ProfileScreen extends StatelessWidget {
         ),
         title: Text('Sign Out?', style: AppFonts.h3.copyWith(fontSize: 16)),
         content: const Text(
-          'You will need to enter your SMCTI faculty credentials to access your lockers again.',
+          'You’ll need your Faculty ID and 6-digit PIN to sign back in.',
           style: AppFonts.bodyText,
         ),
         actions: [
@@ -42,11 +272,10 @@ class ProfileScreen extends StatelessWidget {
           TextButton(
             onPressed: () {
               Navigator.of(ctx).pop();
-              context.read<AuthProvider>().signOut();
-              Navigator.of(context).pushNamedAndRemoveUntil(
-                LoginScreen.route,
-                (r) => false,
-              );
+              context.read<ShellController>().syncIndex(0);
+              auth.signOut();
+              Navigator.of(context)
+                  .pushNamedAndRemoveUntil('/', (_) => false);
             },
             style: TextButton.styleFrom(foregroundColor: AppColors.danger),
             child: const Text('Sign Out'),
@@ -56,156 +285,157 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-    final lockers = context.watch<LockerProvider>();
-    final faculty = auth.faculty ?? MockData.faculty;
+  void _showChangePinSheet(BuildContext context, AuthProvider auth) {
+    final currentCtrl = TextEditingController();
+    final newCtrl = TextEditingController();
+    String? err;
+    final expectedPin = auth.faculty?.pin ?? MockData.faculty.pin;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            const BackHeader(title: 'Account Information'),
-            Expanded(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Identity card
-                        BorderedCard(
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 56,
-                                height: 56,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary,
-                                  borderRadius: BorderRadius.circular(28),
-                                ),
-                                child: Text(
-                                  faculty.initials,
-                                  style: AppFonts.h2.copyWith(
-                                    color: AppColors.onPrimary,
-                                    fontSize: 18,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(faculty.fullName, style: AppFonts.h3),
-                                    const SizedBox(height: 2),
-                                    Text(faculty.department,
-                                        style: AppFonts.caption),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Key-value list
-                        BorderedCard(
-                          padding: EdgeInsets.zero,
-                          child: Column(
-                            children: [
-                              _InfoTile(
-                                label: 'Faculty ID',
-                                value: faculty.facultyId,
-                                mono: true,
-                              ),
-                              const Divider(height: 1),
-                              _InfoTile(
-                                label: 'School Email',
-                                value: faculty.email,
-                                mono: true,
-                              ),
-                              const Divider(height: 1),
-                              _InfoTile(
-                                label: 'Assigned Lockers',
-                                value: faculty.assignedLockers.join(', '),
-                                mono: true,
-                              ),
-                              const Divider(height: 1),
-                              _InfoTile(
-                                label: 'Linked RFID Card',
-                                value: lockers.cardActive
-                                    ? '${faculty.rfidId} · Active'
-                                    : '${faculty.rfidId} · Deactivated',
-                                mono: true,
-                                valueColor: lockers.cardActive
-                                    ? AppColors.success
-                                    : AppColors.danger,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Quick account links
-                        BorderedCard(
-                          padding: EdgeInsets.zero,
-                          child: Column(
-                            children: [
-                              _ActionTile(
-                                icon: Icons.credit_card_outlined,
-                                title: 'Card & Security Settings',
-                                subtitle: 'Manage RFID status & door alert timer',
-                                onTap: () => Navigator.of(context)
-                                    .pushNamed(CardSecurityScreen.route),
-                              ),
-                              const Divider(height: 1),
-                              _ActionTile(
-                                icon: Icons.build_outlined,
-                                title: 'Report a Locker Issue',
-                                subtitle: 'Send maintenance request to staff',
-                                onTap: () => Navigator.of(context)
-                                    .pushNamed(ReportProblemScreen.route),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-
-                        OutlinedAppButton(
-                          label: 'Sign Out',
-                          icon: Icons.logout_rounded,
-                          color: AppColors.danger,
-                          onPressed: () => _confirmSignOut(context),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              14,
+              20,
+              MediaQuery.of(ctx).viewInsets.bottom + 24,
             ),
-          ],
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Change 6-Digit PIN', style: AppFonts.h3),
+                const SizedBox(height: 4),
+                const Text(
+                  'Enter your current PIN and choose a new 6-digit security PIN.',
+                  style: AppFonts.caption,
+                ),
+                const SizedBox(height: 14),
+                AppTextField(
+                  label: 'Current PIN',
+                  hint: '••••••',
+                  controller: currentCtrl,
+                  keyboardType: TextInputType.number,
+                  obscure: true,
+                  maxLength: AuthProvider.pinLength,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                ),
+                const SizedBox(height: 12),
+                AppTextField(
+                  label: 'New 6-Digit PIN',
+                  hint: '••••••',
+                  controller: newCtrl,
+                  keyboardType: TextInputType.number,
+                  obscure: true,
+                  maxLength: AuthProvider.pinLength,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                ),
+                if (err != null) ...[
+                  const SizedBox(height: 8),
+                  Text(err!,
+                      style:
+                          AppFonts.caption.copyWith(color: AppColors.danger)),
+                ],
+                const SizedBox(height: 16),
+                PrimaryButton(
+                  label: 'Save New PIN',
+                  icon: Icons.check_rounded,
+                  onPressed: () {
+                    if (currentCtrl.text != expectedPin) {
+                      setSheetState(
+                          () => err = 'Current PIN does not match.');
+                      return;
+                    }
+                    if (newCtrl.text.length != AuthProvider.pinLength) {
+                      setSheetState(
+                          () => err = 'New PIN must be exactly 6 digits.');
+                      return;
+                    }
+                    auth.updatePin(newCtrl.text);
+                    Navigator.of(ctx).pop();
+                    showToast(context, '6-digit Faculty PIN updated',
+                        success: true);
+                  },
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _ActionTile extends StatelessWidget {
+class _InfoRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color? valueColor;
+  final bool copyable;
+
+  const _InfoRow({
+    required this.label,
+    required this.value,
+    this.valueColor,
+    this.copyable = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.cardPadding, vertical: 12),
+      child: Row(
+        children: [
+          Text(label, style: AppFonts.caption),
+          const Spacer(),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              overflow: TextOverflow.ellipsis,
+              style: AppFonts.monoSmall.copyWith(
+                color: valueColor ?? AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          if (copyable) ...[
+            const SizedBox(width: 6),
+            const Icon(Icons.copy_rounded,
+                size: 13, color: AppColors.textTertiary),
+          ],
+        ],
+      ),
+    );
+    if (!copyable) return content;
+    return InkWell(
+      onTap: () {
+        Clipboard.setData(ClipboardData(text: value));
+        showToast(context, 'Copied $value');
+      },
+      child: content,
+    );
+  }
+}
+
+class _LinkRow extends StatelessWidget {
   final IconData icon;
+  final Color iconBg;
+  final Color iconColor;
   final String title;
-  final String subtitle;
   final VoidCallback onTap;
 
-  const _ActionTile({
+  const _LinkRow({
     required this.icon,
+    required this.iconBg,
+    required this.iconColor,
     required this.title,
-    required this.subtitle,
     required this.onTap,
   });
 
@@ -213,78 +443,33 @@ class _ActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.all(14),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
-                color: AppColors.primarySoft,
-                borderRadius: BorderRadius.circular(8),
+                color: iconBg,
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, size: 18, color: AppColors.primary),
+              child: Icon(icon, size: 18, color: iconColor),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppFonts.bodyMedium
-                        .copyWith(fontWeight: FontWeight.w600, fontSize: 13),
-                  ),
-                  Text(subtitle, style: AppFonts.caption),
-                ],
+              child: Text(
+                title,
+                style: AppFonts.bodyMedium.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
               ),
             ),
             const Icon(Icons.chevron_right_rounded,
                 size: 20, color: AppColors.textTertiary),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _InfoTile extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool mono;
-  final Color? valueColor;
-
-  const _InfoTile({
-    required this.label,
-    required this.value,
-    this.mono = false,
-    this.valueColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 120,
-            child: Text(label, style: AppFonts.caption),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: (mono ? AppFonts.monoSmall : AppFonts.bodyMedium)
-                  .copyWith(
-                color: valueColor ?? AppColors.textPrimary,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

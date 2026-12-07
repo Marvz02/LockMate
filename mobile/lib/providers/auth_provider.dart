@@ -4,6 +4,8 @@ import '../models/faculty.dart';
 import '../services/mock_data.dart';
 
 class AuthProvider extends ChangeNotifier {
+  static const int pinLength = 6;
+
   Faculty? _faculty;
   bool _keepSignedIn = false;
   bool _initialized = false;
@@ -18,13 +20,22 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool signIn({required String emailOrId, required String password}) {
-    // Mock: accept the seeded faculty credentials or any non-empty input
+  bool signIn({required String emailOrId, required String pin}) {
+    // Mock: accept the seeded faculty credentials with the real 6-digit PIN.
     final id = emailOrId.trim().toLowerCase();
     final matchesFaculty = id == MockData.faculty.email.toLowerCase() ||
         id == MockData.faculty.facultyId.toLowerCase() ||
+        id == 'e.reyes@smcti.edu.ph' ||
         id == 'm.villanueva@smcti.edu.ph';
-    if (!matchesFaculty || password.isEmpty) return false;
+    if (!matchesFaculty || pin != MockData.faculty.pin) return false;
+    _faculty = MockData.faculty;
+    _initialized = true;
+    notifyListeners();
+    return true;
+  }
+
+  /// Simulated RFID badge tap.
+  bool signInWithRfid() {
     _faculty = MockData.faculty;
     _initialized = true;
     notifyListeners();
@@ -35,17 +46,12 @@ class AuthProvider extends ChangeNotifier {
     required String fullName,
     required String facultyId,
     required String department,
-    required String email,
-    required String rfid,
     required String pin,
-    required String password,
   }) {
     if (fullName.isEmpty ||
         facultyId.isEmpty ||
-        email.isEmpty ||
-        rfid.isEmpty ||
-        pin.length != 4 ||
-        password.isEmpty) {
+        department.isEmpty ||
+        pin.length != pinLength) {
       return false;
     }
     _faculty = Faculty(
@@ -53,10 +59,10 @@ class AuthProvider extends ChangeNotifier {
       fullName: fullName,
       facultyId: facultyId,
       department: department,
-      email: email,
-      rfidId: rfid,
+      email: '${facultyId.toLowerCase()}@smcti.edu.ph',
+      rfidId: 'ID-NEW',
       pin: pin,
-      assignedLockers: const ['LKR-001'],
+      assignedLockers: const ['LKR-014'],
     );
     _initialized = true;
     notifyListeners();
@@ -64,7 +70,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   void updatePin(String newPin) {
-    if (_faculty == null || newPin.length != 4) return;
+    if (_faculty == null || newPin.length != pinLength) return;
     _faculty = Faculty(
       id: _faculty!.id,
       fullName: _faculty!.fullName,
