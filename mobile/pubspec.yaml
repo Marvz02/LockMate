@@ -30,27 +30,27 @@ flutter:
     - assets/images/
 
   fonts:
-    - family: Outfit
+    - family: Manrope
       fonts:
-        - asset: assets/fonts/Outfit-Regular.ttf
+        - asset: assets/fonts/Manrope-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Outfit-Medium.ttf
+        - asset: assets/fonts/Manrope-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Outfit-SemiBold.ttf
+        - asset: assets/fonts/Manrope-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Outfit-Bold.ttf
+        - asset: assets/fonts/Manrope-Bold.ttf
           weight: 700
-    - family: Geist
+    - family: Inter
       fonts:
-        - asset: assets/fonts/Geist-Regular.ttf
+        - asset: assets/fonts/Inter-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Geist-Medium.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Geist-SemiBold.ttf
+        - asset: assets/fonts/Inter-SemiBold.ttf
           weight: 600
-    - family: Geist Mono
+    - family: JetBrains Mono
       fonts:
-        - asset: assets/fonts/GeistMono-Regular.ttf
+        - asset: assets/fonts/JetBrainsMono-Regular.ttf
           weight: 400
-        - asset: assets/fonts/GeistMono-Medium.ttf
+        - asset: assets/fonts/JetBrainsMono-Medium.ttf
           weight: 500

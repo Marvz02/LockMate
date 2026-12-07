@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../models/access_log_event.dart';
 import '../services/mock_data.dart';
 
-enum LogFilter { all, unlocked, doorAlerts, denied }
+enum LogFilter { all, rfid, pin, alerts }
 
 class LogsProvider extends ChangeNotifier {
   final List<AccessLogEvent> _events = List.of(MockData.accessLogs);
@@ -20,9 +20,9 @@ class LogsProvider extends ChangeNotifier {
     return _events.where((e) {
       final matchesType = switch (_filter) {
         LogFilter.all => true,
-        LogFilter.unlocked => e.type == LogEventType.unlocked,
-        LogFilter.doorAlerts => e.type == LogEventType.doorAlert,
-        LogFilter.denied => e.type == LogEventType.denied,
+        LogFilter.rfid => e.method == LogMethod.rfid,
+        LogFilter.pin => e.method == LogMethod.pin,
+        LogFilter.alerts => e.type != LogEventType.unlocked,
       };
       final matchesLocker =
           _lockerFilter == null || e.lockerId == _lockerFilter;
@@ -30,6 +30,7 @@ class LogsProvider extends ChangeNotifier {
           e.lockerId.toLowerCase().contains(q) ||
           e.title.toLowerCase().contains(q) ||
           e.detail.toLowerCase().contains(q) ||
+          e.facultyName.toLowerCase().contains(q) ||
           e.timestamp.toLowerCase().contains(q);
       return matchesType && matchesLocker && matchesQuery;
     }).toList();

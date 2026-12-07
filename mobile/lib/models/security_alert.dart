@@ -2,6 +2,8 @@ enum AlertSeverity { warning, danger, info }
 
 enum AlertStatus { active, resolved }
 
+enum AlertCategory { doorAjar, failedPin, firmware, rfidRenewal }
+
 class SecurityAlert {
   final String id;
   final String title;
@@ -10,6 +12,7 @@ class SecurityAlert {
   final String timestamp;
   final AlertSeverity severity;
   final AlertStatus status;
+  final AlertCategory category;
   final bool isRead;
 
   const SecurityAlert({
@@ -20,6 +23,7 @@ class SecurityAlert {
     required this.timestamp,
     required this.severity,
     required this.status,
+    required this.category,
     this.isRead = false,
   });
 
@@ -32,6 +36,7 @@ class SecurityAlert {
       timestamp: timestamp,
       severity: severity,
       status: status ?? this.status,
+      category: category,
       isRead: isRead ?? this.isRead,
     );
   }

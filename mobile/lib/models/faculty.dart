@@ -20,11 +20,15 @@ class Faculty {
   });
 
   String get initials {
-    final parts = fullName
-        .replaceAll('Prof. ', '')
-        .split(' ')
-        .where((p) => p.isNotEmpty)
-        .toList();
+    var name = fullName;
+    for (final prefix in const ['Prof. ', 'Dr. ', 'Mr. ', 'Ms. ']) {
+      if (name.startsWith(prefix)) {
+        name = name.substring(prefix.length);
+        break;
+      }
+    }
+    final parts =
+        name.split(' ').where((p) => p.isNotEmpty).toList();
     if (parts.length >= 2) {
       return (parts.first[0] + parts.last[0]).toUpperCase();
     }

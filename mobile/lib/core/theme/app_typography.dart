@@ -3,34 +3,35 @@ import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 
 abstract final class AppFonts {
-  static const String headingFamily = 'Outfit';
-  static const String bodyFamily = 'Geist';
-  static const String monoFamily = 'Geist Mono';
+  static const String headingFamily = 'Manrope';
+  static const String bodyFamily = 'Inter';
+  static const String monoFamily = 'JetBrains Mono';
 
   static const TextStyle display = TextStyle(
     fontFamily: headingFamily,
     fontSize: 28,
     height: 1.2,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
   );
 
   static const TextStyle h1 = TextStyle(
     fontFamily: headingFamily,
     fontSize: 24,
     height: 1.25,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
-    letterSpacing: -0.2,
+    letterSpacing: -0.3,
   );
 
   static const TextStyle h2 = TextStyle(
     fontFamily: headingFamily,
     fontSize: 20,
     height: 1.3,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
+    letterSpacing: -0.2,
   );
 
   static const TextStyle h3 = TextStyle(
@@ -42,7 +43,7 @@ abstract final class AppFonts {
   );
 
   static const TextStyle title = TextStyle(
-    fontFamily: bodyFamily,
+    fontFamily: headingFamily,
     fontSize: 15,
     height: 1.4,
     fontWeight: FontWeight.w600,
